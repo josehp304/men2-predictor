@@ -1,0 +1,11 @@
+SUPPORT_VECTOR_MACHINE TEST RESULTS (EXPANDED)
+============================================================
+Accuracy: 0.8238 (95% CI: [0.8095, 0.9048])
+Precision: 0.6458 (95% CI: [0.5675, 0.8070])
+Recall: 0.6078 (95% CI: [0.6315, 0.8751])
+F1 Score: 0.6263 (95% CI: [0.6269, 0.8142])
+ROC AUC: 0.7509 (95% CI: [0.8518, 0.9530])
+Average Precision: 0.6156 (95% CI: [0.6589, 0.8768])
+============================================================
+
+Bootstrap method: 1000 iterations, 95% confidence level

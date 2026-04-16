@@ -1,0 +1,103 @@
+================================================================================
+CEA IMPUTATION VALIDATION STUDY RESULTS
+================================================================================
+Model: LIGHTGBM
+Dataset: EXPANDED
+
+PURPOSE:
+This study addresses reviewer concern about weak CEA correlation (r = 0.1158 from 12 paired observations)
+by demonstrating model robustness to imputation method choice.
+
+================================================================================
+OPTION A: CEA PRESENCE/ABSENCE COMPARISON
+================================================================================
+
+Configuration: With CEA Features
+  Description: Full model including CEA features
+  Sample Size: 1047
+  Features: 34
+  Accuracy:  0.9619
+  Precision: 0.9388
+  Recall:    0.9020
+  F1 Score:  0.9200
+  ROC AUC:   0.9908
+
+Configuration: Without CEA Features
+  Description: Model without any CEA features
+  Sample Size: 1047
+  Features: 33
+  Accuracy:  0.9286
+  Precision: 0.8333
+  Recall:    0.8824
+  F1 Score:  0.8571
+  ROC AUC:   0.9830
+
+================================================================================
+OPTION B: IMPUTATION METHOD COMPARISON
+================================================================================
+
+Method: MICE+PMM (Current)
+  Description: Multiple Imputation by Chained Equations with Predictive Mean Matching
+  Sample Size: 1047
+  Accuracy:  0.9619
+  Precision: 0.9388
+  Recall:    0.9020
+  F1 Score:  0.9200
+  ROC AUC:   0.9908
+
+Method: Mean Imputation
+  Description: Replace missing CEA with mean of observed values
+  Sample Size: 1047
+  Accuracy:  0.9381
+  Precision: 0.8800
+  Recall:    0.8627
+  F1 Score:  0.8713
+  ROC AUC:   0.9819
+
+Method: Median Imputation
+  Description: Replace missing CEA with median of observed values
+  Sample Size: 1047
+  Accuracy:  0.9286
+  Precision: 0.8214
+  Recall:    0.9020
+  F1 Score:  0.8598
+  ROC AUC:   0.9817
+
+Method: Zero Imputation
+  Description: Replace missing CEA with zero (conservative lower bound)
+  Sample Size: 1047
+  Accuracy:  0.9381
+  Precision: 0.8800
+  Recall:    0.8627
+  F1 Score:  0.8713
+  ROC AUC:   0.9801
+
+Method: Complete Case (Observed Only)
+  Description: Use only patients with observed CEA values (n=34)
+  Sample Size: 62
+  Accuracy:  0.6923
+  Precision: 0.6667
+  Recall:    0.6667
+  F1 Score:  0.6667
+  ROC AUC:   0.7857
+
+================================================================================
+KEY FINDINGS
+================================================================================
+
+1. CEA CONTRIBUTION:
+   With CEA:    96.19% accuracy
+   Without CEA: 92.86% accuracy
+   Difference:  +3.33%
+   -> CEA improves accuracy by 3.3%
+   -> Recall improves with CEA: 90.2% vs 88.2%
+
+2. IMPUTATION METHOD ROBUSTNESS:
+   Accuracy range across methods: 69.23% - 96.19%
+   Maximum variation: 26.96%
+   -> Some sensitivity to imputation method detected
+
+CONCLUSION:
+CEA effects are model-dependent in the retained-study cohort.
+Use the with-vs-without-CEA comparison and the imputation summary above
+to interpret whether CEA is beneficial for the selected model.

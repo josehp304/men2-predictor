@@ -1,0 +1,45 @@
+EXPLAINABILITY SUMMARY
+============================================================
+Model: logistic
+Dataset: original
+LIME explained: 10 samples
+Correct: 5, Misclassified: 5
+LIME vs SHAP agreements: 4, partial: 6, disagree: 0
+============================================================
+
+EXPLAINABILITY SUMMARY
+============================================================
+Model: random_forest
+Dataset: original
+LIME explained: 10 samples
+Correct: 5, Misclassified: 5
+LIME vs SHAP agreements: 10, partial: 0, disagree: 0
+============================================================
+
+EXPLAINABILITY SUMMARY
+============================================================
+Model: xgboost
+Dataset: original
+LIME explained: 10 samples
+Correct: 5, Misclassified: 5
+LIME vs SHAP agreements: 8, partial: 2, disagree: 0
+============================================================
+
+EXPLAINABILITY SUMMARY
+============================================================
+Model: lightgbm
+Dataset: original
+LIME explained: 10 samples
+Correct: 5, Misclassified: 5
+LIME vs SHAP agreements: 10, partial: 0, disagree: 0
+============================================================
+
+EXPLAINABILITY SUMMARY
+============================================================
+Model: svm
+Dataset: original
+LIME explained: 10 samples
+Correct: 5, Misclassified: 5
+LIME vs SHAP agreements: 9, partial: 1, disagree: 0
+============================================================
+
