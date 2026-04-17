@@ -165,5 +165,104 @@ def main():
         print("Clinical recommendation: Routine surveillance.")
     print("======================================================")
 
+    # ---------------------------------------------------------
+    # EXPLAINABILITY (SHAP & LIME)
+    # ---------------------------------------------------------
+    print("\n======================================================")
+    print("           LOCAL PATIENT EXPLAINABILITY               ")
+    print("======================================================")
+    
+    # 1. SHAP Explanation
+    try:
+        import shap
+        print("\n--- Top Features Driving This Prediction (SHAP) ---")
+        
+        # XGBoost can use TreeExplainer directly
+        explainer = shap.TreeExplainer(model)
+        shap_values = explainer.shap_values(X_scaled)
+        
+        # For binary classification, shap_values might be a list or array
+        # Get the SHAP values for the positive class
+        if isinstance(shap_values, list):
+            sv = shap_values[1][0] 
+        else:
+            sv = shap_values[0]
+            
+        # Create a list of (feature_name, feature_value, shap_value)
+        feature_impacts = []
+        for i, col in enumerate(feature_columns):
+            val = df_pred.iloc[0][col]
+            impact = sv[i]
+            if abs(impact) > 0.001:  # Filter out zero-impact features
+                feature_impacts.append((col, val, impact))
+                
+        # Sort by absolute impact
+        feature_impacts.sort(key=lambda x: abs(x[2]), reverse=True)
+        
+        print(f"Base Value (Average model output): {explainer.expected_value}")
+        for feat, val, impact in feature_impacts[:7]: # Show top 7
+            direction = "Increased Risk (+)" if impact > 0 else "Decreased Risk (-)"
+            print(f"{direction:<20} | {feat}: {val:.2f} (Impact: {impact:+.4f})")
+            
+    except ImportError:
+        print("[WARNING] 'shap' library not installed. Skipping SHAP.")
+    except Exception as e:
+        print(f"[WARNING] SHAP failed: {e}")
+
+    # 2. LIME Explanation
+    try:
+        import lime
+        import lime.lime_tabular
+        print("\n--- Local Feature Contributions (LIME) ---")
+        
+        # LIME requires a background dataset array to initialize
+        # We will dynamically sample from the actual input CSV file
+        try:
+            train_df = pd.read_csv('data/processed/ret_multivariant_training_data.csv')
+            
+            # Map training logic quickly to create background array matching `feature_columns` 
+            # (Just filling with median since this is only for LIME background statistics)
+            background_df = pd.DataFrame(columns=feature_columns)
+            for col in feature_columns:
+                if col in train_df.columns:
+                    background_df[col] = pd.to_numeric(train_df[col], errors='coerce').fillna(0)
+                else:
+                    background_df[col] = 0
+            background_df = background_df.fillna(0)
+            
+            # Scale background data
+            background_scaled = scaler.transform(background_df)
+            
+            # Initialize Explainer
+            lime_explainer = lime.lime_tabular.LimeTabularExplainer(
+                background_scaled,
+                feature_names=feature_columns,
+                class_names=['Low Risk', 'High Risk'],
+                discretize_continuous=True,
+                verbose=False
+            )
+            
+            # Explain instance
+            lime_exp = lime_explainer.explain_instance(
+                X_scaled[0], 
+                model.predict_proba, 
+                num_features=5
+            )
+            
+            # Print LIME results
+            for feature_desc, weight in lime_exp.as_list():
+                direction = "Towards HIGH Risk" if weight > 0 else "Towards LOW Risk"
+                print(f" {direction:<18} | {feature_desc} (Weight: {weight:+.4f})")
+
+        except Exception as e:
+            print(f"[WARNING] Failed to load background data for LIME. Internal error: {e}")
+            
+    except ImportError:
+        print("[WARNING] 'lime' library not installed. Skipping LIME.")
+    except Exception as e:
+        print(f"[WARNING] LIME failed: {e}")
+        
+    print("======================================================")
+
 if __name__ == '__main__':
     main()
